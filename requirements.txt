@@ -1,0 +1,172 @@
+# YOLOv8-DeepSORT Object Tracking Requirements
+# Fixed version for compatibility issues
+
+# ================================
+# CORE DEPENDENCIES
+# ================================
+
+# Deep Learning Framework
+torch>=1.13.0,<2.5.0
+torchvision>=0.14.0,<0.25.0
+
+# YOLOv8 Object Detection
+ultralytics>=8.0.0,<8.4.0
+
+# Computer Vision
+opencv-python>=4.5.0,<4.13.0
+
+# Scientific Computing
+numpy>=1.21.0,<2.0.0
+scipy>=1.7.0,<1.15.0
+
+# Data Processing
+pandas>=1.3.0,<3.0.0
+pillow>=8.3.0,<12.0.0
+
+# Configuration Management
+pyyaml>=5.4.0,<7.0.0
+easydict>=1.9.0
+
+# Progress and Utilities
+tqdm>=4.62.0
+
+# ================================
+# VISUALIZATION DEPENDENCIES
+# ================================
+
+# Plotting and Visualization
+matplotlib>=3.3.0,<4.0.0
+seaborn>=0.11.0,<0.15.0
+
+# Image Processing
+imageio>=2.9.0
+imageio-ffmpeg>=0.4.0
+
+# ================================
+# TRACKING DEPENDENCIES
+# ================================
+
+# Machine Learning (FIXED: removed deprecated 'sklearn')
+scikit-learn>=0.24.0,<1.7.0
+
+# Object Tracking Metrics
+motmetrics>=1.2.0
+
+# ================================
+# ANALYTICS DEPENDENCIES
+# ================================
+
+# Image Processing
+scikit-image>=0.18.0,<0.25.0
+
+# ================================
+# DATA EXPORT DEPENDENCIES
+# ================================
+
+# Excel Support
+openpyxl>=3.0.0
+xlsxwriter>=3.0.0
+
+# Database Support
+sqlalchemy>=1.4.0,<3.0.0
+
+# JSON/XML Processing
+lxml>=4.6.0
+
+# ================================
+# PERFORMANCE MONITORING
+# ================================
+
+# System Monitoring
+psutil>=5.8.0
+
+# GPU Monitoring (optional, may fail on some systems)
+py3nvml>=0.2.7; platform_machine == "x86_64"
+
+# Memory Profiling (optional)
+memory-profiler>=0.60.0
+
+# ================================
+# CLOUD AND API DEPENDENCIES
+# ================================
+
+# Google Drive Downloads
+gdown>=4.4.0,<6.0.0
+
+# HTTP Requests
+requests>=2.25.0
+urllib3>=1.26.0,<3.0.0
+
+# ================================
+# MINIMAL DEVELOPMENT DEPENDENCIES
+# ================================
+
+# Testing (basic)
+pytest>=6.2.0
+
+# ================================
+# OPTIONAL DEPENDENCIES
+# (Install separately if needed)
+# ================================
+
+# For development:
+# pip install black isort flake8 pytest-cov
+
+# For Jupyter:
+# pip install jupyter notebook ipywidgets
+
+# For web interfaces:
+# pip install flask fastapi uvicorn streamlit
+
+# For advanced visualization:
+# pip install plotly bokeh dash
+
+# For model optimization:
+# pip install onnx onnxruntime
+
+# ================================
+# PLATFORM-SPECIFIC HANDLING
+# ================================
+
+# Windows-specific (handled by pip automatically)
+pywin32>=227; platform_system == "Windows"
+
+# ================================
+# CUDA INSTALLATION NOTES
+# ================================
+
+# For CUDA 11.8:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+# For CUDA 12.1:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# For CPU-only:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+
+# ================================
+# TROUBLESHOOTING NOTES
+# ================================
+
+# If you encounter issues:
+
+# 1. sklearn error (FIXED in this version):
+#    - Removed deprecated 'sklearn' package
+#    - Using 'scikit-learn' instead
+
+# 2. OpenCV conflicts:
+#    pip uninstall opencv-python opencv-contrib-python opencv-python-headless
+#    pip install opencv-python
+
+# 3. PyTorch CUDA issues:
+#    pip uninstall torch torchvision
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+# 4. Memory issues during installation:
+#    pip install --no-cache-dir -r requirements.txt
+
+# 5. Permission issues:
+#    pip install --user -r requirements.txt
+
+# 6. Specific package issues:
+#    pip install package_name --force-reinstall --no-deps

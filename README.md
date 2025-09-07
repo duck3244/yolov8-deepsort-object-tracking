@@ -1,187 +1,124 @@
-# 🎯 YOLOv8-DeepSORT Object Tracking
+# 🎯 YOLOv8-DeepSORT 객체 추적 시스템
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.7+-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-orange.svg)
-![DeepSORT](https://img.shields.io/badge/DeepSORT-Tracking-green.svg)
+![DeepSORT](https://img.shields.io/badge/DeepSORT-추적-green.svg)
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.5+-red.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![License](https://img.shields.io/badge/License-AGPL--3.0-yellow.svg)
 
-**Real-time multi-object tracking using YOLOv8 detection and DeepSORT algorithm**
+**YOLOv8 객체 감지와 DeepSORT 알고리즘을 결합한 실시간 다중 객체 추적 시스템**
 
-[🚀 Quick Start](#-quick-start) • [📖 Documentation](#-documentation) • [🎨 Features](#-features) • [💡 Examples](#-examples) • [🤝 Contributing](#-contributing)
+[🚀 빠른 시작](#-빠른-시작) • [📖 문서](#-문서) • [🎨 기능](#-기능) • [💡 예제](#-예제) • [🤝 기여하기](#-기여하기)
 
 </div>
 
 ---
 
-## 🌟 Overview
+## 🌟 개요
 
-This project provides a comprehensive real-time multi-object tracking system that combines the latest **YOLOv8** object detection with **DeepSORT** tracking algorithm. Built with a modular architecture, it offers advanced visualization, analytics, and data export capabilities for research and production use.
+이 프로젝트는 최신 **YOLOv8** 객체 감지와 **DeepSORT** 추적 알고리즘을 결합한 포괄적인 실시간 다중 객체 추적 시스템을 제공합니다. 모듈식 아키텍처로 구축되어 고급 시각화, 분석 및 데이터 내보내기 기능을 연구 및 상용 환경에서 사용할 수 있습니다.
 
-### ✨ Key Highlights
+### ✨ 주요 특징
 
-- 🔥 **Latest YOLOv8 Models** - Improved accuracy and speed over YOLOv7
-- 🎯 **Advanced DeepSORT** - Stable multi-object tracking with ID persistence
-- 🎨 **5 Visualization Modes** - From minimal to detailed analysis views
-- 📊 **Comprehensive Analytics** - Behavior analysis, ROI tracking, performance metrics
-- 💾 **Multi-format Export** - JSON, CSV, MOT, XML, SQLite, Pickle support
-- ⚡ **Real-time Processing** - Webcam and video file support with GPU acceleration
-- 🏗️ **Modular Design** - Easy to extend and customize for specific needs
+- 🔥 **최신 YOLOv8 모델** - YOLOv7 대비 향상된 정확도와 속도
+- 🎯 **고급 DeepSORT** - ID 지속성을 가진 안정적인 다중 객체 추적
+- 🎨 **5가지 시각화 모드** - 최소한에서 상세 분석 보기까지
+- 📊 **포괄적인 분석** - 행동 분석, ROI 추적, 성능 지표
+- 💾 **다중 형식 내보내기** - JSON, CSV, MOT, XML, SQLite, Pickle 지원
+- ⚡ **실시간 처리** - GPU 가속을 통한 웹캠 및 비디오 파일 지원
+- 🏗️ **모듈식 설계** - 특정 요구사항에 맞게 쉽게 확장 및 커스터마이징 가능
 
-## 🎬 Demo
-
-<div align="center">
-
-| Standard Mode | Heatmap Mode | Trails Mode |
-|---------------|--------------|-------------|
-| ![Standard](https://via.placeholder.com/250x150?text=Standard+Mode) | ![Heatmap](https://via.placeholder.com/250x150?text=Heatmap+Mode) | ![Trails](https://via.placeholder.com/250x150?text=Trails+Mode) |
-
-</div>
-
-## 🚀 Quick Start
-
-### ⚡ One-Line Setup
 
 ```bash
-git clone https://github.com/your-username/YOLOv8-DeepSORT-Object-Tracking.git
-cd YOLOv8-DeepSORT-Object-Tracking
-python setup.py  # Installs everything automatically!
-```
-
-### 🎯 Run Your First Tracking
-
-```bash
-# Webcam tracking
+# 웹캠 추적
 python main.py --source 0
 
-# Video file tracking  
+# 비디오 파일 추적  
 python main.py --source your_video.mp4
 
-# With output video and reports
+# 출력 비디오 및 리포트와 함께
 python main.py --source your_video.mp4 --save-video --generate-reports
 ```
 
-**That's it! 🎉 You're now tracking objects in real-time.**
+**완료! 🎉 이제 실시간으로 객체를 추적하고 있습니다.**
 
-## 🛠️ Installation
+## 🛠️ 설치
 
-### System Requirements
+### 시스템 요구사항
 
-- **Python**: 3.7 or higher
+- **Python**: 3.7 이상
 - **OS**: Windows, macOS, Linux
-- **GPU**: CUDA-compatible GPU recommended (optional)
-- **Memory**: 4GB RAM minimum, 8GB recommended
-
-### Quick Installation
+- **GPU**: CUDA 호환 GPU 권장 (선택사항)
+- **메모리**: 최소 4GB RAM, 8GB 권장
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/your-username/YOLOv8-DeepSORT-Object-Tracking.git
-cd YOLOv8-DeepSORT-Object-Tracking
-
-# 2. Automatic setup (recommended)
-python setup.py
-```
-
-### Manual Installation
-
-<details>
-<summary>Click to expand manual installation steps</summary>
-
-```bash
-# 1. Install Python dependencies
+# 1. Python 의존성 설치
 pip install -r requirements.txt
 
-# 2. Download DeepSORT files
-# Visit: https://drive.google.com/drive/folders/1kna8eWGrSfzaR6DtNJ8_GchGgPMv3VC8
-# Extract to deep_sort_pytorch/ folder
+# 2. DeepSORT 파일 다운로드
+# 방문: https://drive.google.com/drive/folders/1kna8eWGrSfzaR6DtNJ8_GchGgPMv3VC8
+# deep_sort_pytorch/ 폴더에 압축 해제
 
-# 3. Download YOLOv8 weights (automatic on first run)
+# 3. YOLOv8 가중치 다운로드 (첫 실행 시 자동)
 python -c "from ultralytics import YOLO; YOLO('yolov8n.pt')"
-
-# 4. (Optional) Download sample video
-gdown "https://drive.google.com/uc?id=1rjBn8Fl1E_9d0EMVtL24S9aNQOJAveR5&confirm=t"
 ```
 
-</details>
+## 🎨 기능
 
-## 🎨 Features
+### 🎯 객체 감지 및 추적
+- **YOLOv8 통합** - 모든 YOLOv8 모델 지원 (n, s, m, l, x)
+- **DeepSORT 추적** - 재식별을 통한 강력한 다중 객체 추적
+- **실시간 처리** - 라이브 비디오 스트림에 최적화
+- **배치 처리** - 여러 비디오를 동시에 처리
 
-### 🎯 Object Detection & Tracking
-- **YOLOv8 Integration** - Support for all YOLOv8 models (n, s, m, l, x)
-- **DeepSORT Tracking** - Robust multi-object tracking with re-identification
-- **Real-time Processing** - Optimized for live video streams
-- **Batch Processing** - Handle multiple videos simultaneously
+### 🎨 고급 시각화
+- **다중 모드**: 표준, 최소한, 상세, 히트맵, 궤적 전용
+- **동적 궤적**: 페이드 효과가 있는 객체 이동 경로
+- **ROI 시각화**: 관심 영역 정의 및 모니터링
+- **실시간 통계**: FPS, 객체 수, 성능 지표
+- **대화형 제어**: 모드 전환을 위한 키보드 단축키
 
-### 🎨 Advanced Visualization
-- **Multiple Modes**: Standard, Minimal, Detailed, Heatmap, Trails-only
-- **Dynamic Trails**: Object movement paths with fade effects
-- **ROI Visualization**: Define and monitor regions of interest
-- **Real-time Stats**: FPS, object counts, performance metrics
-- **Interactive Controls**: Keyboard shortcuts for mode switching
+### 📊 분석 및 인사이트
+- **성능 지표**: 추적 길이, 지속 시간, 감지 정확도
+- **행동 분석**: 속도, 방향 변화, 이동 패턴
+- **상호작용 감지**: 객체 근접성 및 충돌 분석
+- **ROI 분석**: 진입/퇴장 패턴, 체류 시간 분석
+- **자동 리포트**: 시각화를 포함한 HTML, PDF 리포트
 
-### 📊 Analytics & Insights
-- **Performance Metrics**: Track length, duration, detection accuracy
-- **Behavior Analysis**: Speed, direction changes, movement patterns
-- **Interaction Detection**: Object proximity and collision analysis
-- **ROI Analytics**: Entry/exit patterns, dwell time analysis
-- **Automated Reports**: HTML, PDF reports with visualizations
+### 💾 데이터 내보내기 및 통합
+- **다중 형식**: JSON, CSV, MOT Challenge, XML, SQLite, Pickle
+- **MOT 호환성**: 추적 평가를 위한 표준 형식
+- **메타데이터 지원**: 구성, 모델 정보, 타임스탬프
+- **API 준비**: 외부 시스템과의 쉬운 통합
 
-### 💾 Data Export & Integration
-- **Multiple Formats**: JSON, CSV, MOT Challenge, XML, SQLite, Pickle
-- **MOT Compatibility**: Standard format for tracking evaluation
-- **Metadata Support**: Configuration, model info, timestamps
-- **API Ready**: Easy integration with external systems
+## 💡 예제
 
-## 📚 Documentation
-
-### 📖 Core Documentation
-- [🚀 Quick Start Guide](QUICK_START.md) - Get up and running in 5 minutes
-- [📁 Project Structure](PROJECT_STRUCTURE.md) - Detailed module organization
-- [⚙️ Configuration Guide](docs/configuration.md) - Advanced settings
-- [🎨 Visualization Guide](docs/visualization.md) - Customization options
-
-### 🎓 Tutorials & Examples
-- [Basic Tracking](examples/basic_tracking.py) - Simple tracking implementation
-- [ROI Analysis](examples/roi_analysis.py) - Region-based analysis
-- [Batch Processing](examples/batch_processing.py) - Multiple video processing
-- [Custom Visualization](examples/custom_visualization.py) - Create custom views
-- [Real-time Analytics](examples/real_time_analytics.py) - Live analysis
-
-### 🔧 API Reference
-- [Core Tracker](docs/api/tracker.md) - Main tracking classes
-- [Visualization](docs/api/visualization.md) - Visualization components
-- [Analytics](docs/api/analytics.md) - Analysis and metrics
-- [Data Export](docs/api/export.md) - Export functionality
-
-## 💡 Examples
-
-### Basic Usage
+### 기본 사용법
 
 ```python
 from core.tracker import ObjectTracker
 from visualization.visualizer import AdvancedVisualizer
 
-# Initialize tracker
+# 추적기 초기화
 tracker = ObjectTracker(weights='yolov8n.pt', device='0')
 visualizer = AdvancedVisualizer()
 
-# Process frame
+# 프레임 처리
 tracks, detections = tracker.detect_and_track(frame)
 result_frame = visualizer.draw(frame, tracks, detections)
 ```
 
-### Advanced Configuration
+### 고급 구성
 
 ```python
-# Multi-class tracking with custom settings
+# 사용자 정의 설정으로 다중 클래스 추적
 from core.tracker import MultiClassTracker
 
 class_configs = {
-    0: {'conf_thres': 0.5, 'max_age': 50},  # Person
-    2: {'conf_thres': 0.7, 'max_age': 30}   # Car
+    0: {'conf_thres': 0.5, 'max_age': 50},  # 사람
+    2: {'conf_thres': 0.7, 'max_age': 30}   # 자동차
 }
 
 tracker = MultiClassTracker(
@@ -191,12 +128,12 @@ tracker = MultiClassTracker(
 )
 ```
 
-### ROI Analysis
+### ROI 분석
 
 ```python
 from analysis.analytics import ROIAnalyzer
 
-# Define regions of interest
+# 관심 영역 정의
 roi_definitions = {
     "entrance": [(100, 100), (300, 100), (300, 200), (100, 200)],
     "exit": [(500, 300), (700, 300), (700, 400), (500, 400)]
@@ -206,12 +143,10 @@ roi_analyzer = ROIAnalyzer(roi_definitions)
 roi_results = roi_analyzer.analyze_tracks_in_rois(tracks_history)
 ```
 
-### Data Export
-
 ```python
 from data.exporter import ExportManager
 
-# Export to multiple formats
+# 다중 형식으로 내보내기
 exporter = ExportManager("output/tracking_data")
 exported_files = exporter.export_all(
     tracks_history, 
@@ -219,27 +154,8 @@ exported_files = exporter.export_all(
 )
 ```
 
-## 📊 Performance
-
-### Model Comparison
-
-| Model | Size (MB) | Speed (FPS) | mAP50-95 | Best Use Case |
-|-------|-----------|-------------|----------|---------------|
-| YOLOv8n | 6.2 | 45+ | 37.3 | Real-time applications |
-| YOLOv8s | 21.5 | 35+ | 44.9 | Balanced performance |
-| YOLOv8m | 49.7 | 25+ | 50.2 | High accuracy needs |
-| YOLOv8l | 83.7 | 20+ | 52.9 | Production systems |
-| YOLOv8x | 131.4 | 15+ | 53.9 | Maximum accuracy |
-
-*Benchmarks on RTX 3070, 640x640 input, including tracking overhead*
-
-### Performance Tips
-
-<details>
-<summary>🚀 Speed Optimization</summary>
-
 ```bash
-# Fast processing
+# 빠른 처리
 python main.py --source video.mp4 \
     --weights yolov8n.pt \
     --img-size 416 \
@@ -247,13 +163,11 @@ python main.py --source video.mp4 \
     --viz-mode minimal
 ```
 
-</details>
-
 <details>
-<summary>🎯 Accuracy Optimization</summary>
+<summary>🎯 정확도 최적화</summary>
 
 ```bash
-# High accuracy
+# 높은 정확도
 python main.py --source video.mp4 \
     --weights yolov8x.pt \
     --img-size 1280 \
@@ -263,15 +177,15 @@ python main.py --source video.mp4 \
 
 </details>
 
-## 🎛️ Usage
+## 🎛️ 사용법
 
-### Command Line Interface
+### 명령줄 인터페이스
 
 ```bash
-# Basic tracking
+# 기본 추적
 python main.py --source SOURCE
 
-# Advanced options
+# 고급 옵션
 python main.py \
     --source video.mp4 \
     --weights yolov8m.pt \
@@ -283,197 +197,86 @@ python main.py \
     --viz-mode detailed \
     --generate-reports
 
-# Batch processing
+# 배치 처리
 python main.py --batch video1.mp4 video2.mp4 --output-dir results/
 
-# Configuration file
+# 구성 파일
 python main.py --source video.mp4 --config configs/high_accuracy.yaml
 ```
 
-### Available Arguments
+### 사용 가능한 인수
 
 <details>
-<summary>📋 Complete argument list</summary>
+<summary>📋 전체 인수 목록</summary>
 
-| Argument | Description | Default |
-|----------|-------------|---------|
-| `--source` | Video source (file/camera) | Required |
-| `--weights` | YOLOv8 model path | `yolov8n.pt` |
-| `--device` | Compute device | `auto` |
-| `--img-size` | Input image size | `640` |
-| `--conf-thres` | Confidence threshold | `0.4` |
-| `--iou-thres` | IoU threshold | `0.5` |
-| `--save-video` | Save output video | `False` |
-| `--output` | Output path | `output.mp4` |
-| `--viz-mode` | Visualization mode | `standard` |
-| `--generate-reports` | Create analysis reports | `False` |
-| `--config` | Configuration file | `None` |
-| `--batch` | Multiple sources | `None` |
+| 인수 | 설명 | 기본값 |
+|------|------|--------|
+| `--source` | 비디오 소스 (파일/카메라) | 필수 |
+| `--weights` | YOLOv8 모델 경로 | `yolov8n.pt` |
+| `--device` | 컴퓨팅 장치 | `auto` |
+| `--img-size` | 입력 이미지 크기 | `640` |
+| `--conf-thres` | 신뢰도 임계값 | `0.4` |
+| `--iou-thres` | IoU 임계값 | `0.5` |
+| `--save-video` | 출력 비디오 저장 | `False` |
+| `--output` | 출력 경로 | `output.mp4` |
+| `--viz-mode` | 시각화 모드 | `standard` |
+| `--generate-reports` | 분석 리포트 생성 | `False` |
+| `--config` | 구성 파일 | `None` |
+| `--batch` | 다중 소스 | `None` |
 
 </details>
 
-### Interactive Controls
+### 대화형 제어
 
-When running with display enabled:
+디스플레이가 활성화된 상태로 실행할 때:
 
-| Key | Action |
-|-----|--------|
-| `q` | Quit application |
-| `p` | Print performance stats |
-| `s` | Save screenshot |
-| `m` | Cycle visualization modes |
-| `r` | Toggle ROI display |
-| `Space` | Pause/resume |
+| 키 | 동작 |
+|----|------|
+| `q` | 애플리케이션 종료 |
+| `p` | 성능 통계 출력 |
+| `s` | 스크린샷 저장 |
+| `m` | 시각화 모드 순환 |
+| `r` | ROI 표시 토글 |
+| `Space` | 일시정지/재개 |
 
-## 🏗️ Project Structure
+## 🏗️ 프로젝트 구조
 
 ```
 YOLOv8-DeepSORT-Object-Tracking/
-├── 📁 core/                    # Core tracking modules
-│   └── tracker.py             # Main tracking classes
-├── 📁 visualization/           # Visualization components  
-│   └── visualizer.py          # Advanced visualization
-├── 📁 analysis/               # Analytics and metrics
-│   └── analytics.py           # Behavior analysis, reports
-├── 📁 data/                   # Data processing
-│   └── exporter.py            # Multi-format export
-├── 📁 utils/                  # Utilities and helpers
-│   └── helpers.py             # Configuration, logging, etc.
-├── 📁 configs/                # Configuration files
-├── 📁 examples/               # Usage examples
-├── 📁 tests/                  # Unit tests
-├── main.py                    # Main application
-├── demo.py                    # Quick demo script
-├── setup.py                   # Installation script
-└── requirements.txt           # Dependencies
+├── 📁 core/                    # 핵심 추적 모듈
+│   └── tracker.py             # 주요 추적 클래스
+├── 📁 visualization/           # 시각화 구성 요소  
+│   └── visualizer.py          # 고급 시각화
+├── 📁 analysis/               # 분석 및 지표
+│   └── analytics.py           # 행동 분석, 리포트
+├── 📁 data/                   # 데이터 처리
+│   └── exporter.py            # 다중 형식 내보내기
+├── 📁 utils/                  # 유틸리티 및 헬퍼
+│   └── helpers.py             # 구성, 로깅 등
+├── 📁 configs/                # 구성 파일
+├── 📁 examples/               # 사용 예제
+├── 📁 tests/                  # 단위 테스트
+├── main.py                    # 메인 애플리케이션
+├── demo.py                    # 빠른 데모 스크립트
+├── setup.py                   # 설치 스크립트
+└── requirements.txt           # 의존성
 ```
 
-See [📁 PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for detailed module information.
-
-## 🔧 Configuration
-
-### YAML Configuration
-
-```yaml
-# config.yaml
-tracker:
-  weights: "yolov8s.pt"
-  device: "auto"
-  img_size: 640
-  conf_thres: 0.4
-  iou_thres: 0.5
-
-deepsort:
-  max_dist: 0.2
-  min_confidence: 0.3
-  max_age: 70
-  n_init: 3
-
-visualization:
-  mode: "standard"
-  show_trails: true
-  show_velocity: false
-  show_confidence: true
-
-roi:
-  definitions:
-    parking_area:
-      - [100, 100]
-      - [500, 100] 
-      - [500, 400]
-      - [100, 400]
-```
-
-### Usage with Config
+### 구성 파일 사용
 
 ```bash
 python main.py --source video.mp4 --config config.yaml
 ```
 
-## 🧪 Testing
+### 개발 설정
 
 ```bash
-# Run all tests
-python -m pytest tests/
-
-# Run specific test modules
-python -m pytest tests/test_tracker.py -v
-python -m pytest tests/test_visualizer.py -v
-python -m pytest tests/test_analytics.py -v
-
-# Run with coverage
-python -m pytest tests/ --cov=core --cov=visualization --cov=analysis
-```
-
-## 🚀 Deployment
-
-### Docker Deployment
-
-```dockerfile
-FROM python:3.9-slim
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    libglib2.0-0 libsm6 libxext6 libxrender-dev \
-    libgomp1 libgl1-mesa-glx
-
-WORKDIR /app
-COPY . .
-RUN pip install -r requirements.txt
-RUN python setup.py
-
-EXPOSE 8000
-CMD ["python", "main.py", "--source", "0"]
-```
-
-### Cloud Deployment
-
-<details>
-<summary>☁️ AWS/GCP/Azure deployment guides</summary>
-
-**AWS EC2 with GPU**
-```bash
-# Launch GPU instance (g4dn.xlarge recommended)
-# Install CUDA drivers
-# Clone and setup project
-# Configure security groups for port access
-```
-
-**Google Cloud Platform**
-```bash
-# Create VM with GPU
-gcloud compute instances create tracking-server \
-    --accelerator=type=nvidia-tesla-t4,count=1 \
-    --image-family=pytorch-latest-gpu \
-    --machine-type=n1-standard-4
-```
-
-</details>
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-### Quick Contribution Steps
-
-1. **Fork** the repository
-2. **Create** a feature branch: `git checkout -b feature/amazing-feature`
-3. **Commit** changes: `git commit -m 'Add amazing feature'`
-4. **Push** to branch: `git push origin feature/amazing-feature`
-5. **Open** a Pull Request
-
-### Development Setup
-
-```bash
-# Clone your fork
-git clone https://github.com/your-username/YOLOv8-DeepSORT-Object-Tracking.git
-
-# Install development dependencies
+# 개발 의존성 설치
 pip install -r requirements-dev.txt
 
-# Install pre-commit hooks
+# pre-commit 훅 설치
 pre-commit install
 
-# Run tests
+# 테스트 실행
 pytest tests/
 ```

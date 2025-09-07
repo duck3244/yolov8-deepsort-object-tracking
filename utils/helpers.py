@@ -16,6 +16,8 @@ from collections import defaultdict, deque
 from contextlib import contextmanager
 import psutil
 from datetime import datetime, timedelta
+import platform
+import subprocess
 
 
 class ConfigManager:
@@ -45,7 +47,9 @@ class ConfigManager:
                 'img_size': 640,
                 'conf_thres': 0.4,
                 'iou_thres': 0.5,
-                'max_det': 1000
+                'max_det': 1000,
+                'multi_class': False,
+                'class_configs': {}
             },
             'deepsort': {
                 'config_file': 'deep_sort_pytorch/configs/deep_sort.yaml',
@@ -57,6 +61,7 @@ class ConfigManager:
                 'nn_budget': 100
             },
             'visualization': {
+                'mode': 'standard',
                 'show_trails': True,
                 'show_velocity': False,
                 'show_confidence': True,
@@ -75,6 +80,9 @@ class ConfigManager:
                 'use_half_precision': False,
                 'batch_size': 1,
                 'optimize_cuda': True
+            },
+            'roi': {
+                'definitions': {}
             }
         }
 
@@ -405,6 +413,9 @@ class DeviceManager:
         Args:
             preferred: Preferred device (None for auto-detection)
         """
+        if preferred == 'auto':
+            preferred = None
+
         if preferred and preferred in self.available_devices:
             return preferred
 
@@ -571,3 +582,366 @@ class VideoUtils:
                 frame_count += 1
 
             cap.release()
+            return extracted_count
+
+        except Exception as e:
+            print(f"Error extracting frames: {e}")
+            return 0
+
+
+class ValidationUtils:
+    """
+    Validation utilities for inputs and system state
+    """
+
+    @staticmethod
+    def validate_video_source(source):
+        """Validate video source (file or camera)"""
+        if isinstance(source, int) or (isinstance(source, str) and source.isdigit()):
+            # Camera source
+            return True
+
+        if isinstance(source, str):
+            # File source
+            return Path(source).exists()
+
+        return False
+
+    @staticmethod
+    def validate_model_weights(weights_path):
+        """Validate model weights file"""
+        if not Path(weights_path).exists():
+            return False
+
+        # Check file extension
+        valid_extensions = ['.pt', '.pth', '.onnx', '.trt', '.pb']
+        return Path(weights_path).suffix.lower() in valid_extensions
+
+    @staticmethod
+    def validate_config_file(config_path):
+        """Validate configuration file"""
+        if not Path(config_path).exists():
+            return False
+
+        # Check file extension
+        valid_extensions = ['.yaml', '.yml', '.json']
+        return Path(config_path).suffix.lower() in valid_extensions
+
+    @staticmethod
+    def validate_output_path(output_path):
+        """Validate output path"""
+        output_path = Path(output_path)
+
+        # Check if parent directory exists or can be created
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            return True
+        except:
+            return False
+
+
+class SystemUtils:
+    """
+    System utilities and information
+    """
+
+    @staticmethod
+    def get_system_info():
+        """Get comprehensive system information"""
+        info = {
+            'platform': {
+                'system': platform.system(),
+                'release': platform.release(),
+                'version': platform.version(),
+                'machine': platform.machine(),
+                'processor': platform.processor(),
+                'python_version': platform.python_version()
+            },
+            'cpu': {
+                'physical_cores': psutil.cpu_count(logical=False),
+                'logical_cores': psutil.cpu_count(logical=True),
+                'current_frequency': psutil.cpu_freq().current if psutil.cpu_freq() else 'Unknown',
+                'usage_percent': psutil.cpu_percent(interval=1)
+            },
+            'memory': {
+                'total': psutil.virtual_memory().total,
+                'available': psutil.virtual_memory().available,
+                'used': psutil.virtual_memory().used,
+                'percentage': psutil.virtual_memory().percent
+            },
+            'gpu': {},
+            'opencv': {
+                'version': cv2.__version__,
+                'cuda_support': cv2.cuda.getCudaEnabledDeviceCount() > 0 if hasattr(cv2, 'cuda') else False
+            },
+            'torch': {}
+        }
+
+        # GPU information
+        try:
+            if torch.cuda.is_available():
+                info['gpu']['cuda_available'] = True
+                info['gpu']['device_count'] = torch.cuda.device_count()
+                info['gpu']['current_device'] = torch.cuda.current_device()
+                info['gpu']['devices'] = []
+
+                for i in range(torch.cuda.device_count()):
+                    props = torch.cuda.get_device_properties(i)
+                    device_info = {
+                        'id': i,
+                        'name': props.name,
+                        'total_memory': props.total_memory,
+                        'major': props.major,
+                        'minor': props.minor
+                    }
+                    info['gpu']['devices'].append(device_info)
+            else:
+                info['gpu']['cuda_available'] = False
+        except:
+            info['gpu']['error'] = 'Could not access GPU information'
+
+        # PyTorch information
+        try:
+            info['torch'] = {
+                'version': torch.__version__,
+                'cuda_version': torch.version.cuda if torch.cuda.is_available() else None,
+                'cudnn_version': torch.backends.cudnn.version() if torch.cuda.is_available() else None
+            }
+        except:
+            info['torch']['error'] = 'Could not access PyTorch information'
+
+        return info
+
+    @staticmethod
+    def check_dependencies():
+        """Check if all required dependencies are available"""
+        required_packages = [
+            ('torch', 'PyTorch'),
+            ('cv2', 'OpenCV'),
+            ('numpy', 'NumPy'),
+            ('yaml', 'PyYAML'),
+            ('ultralytics', 'Ultralytics'),
+            ('pandas', 'Pandas'),
+            ('matplotlib', 'Matplotlib'),
+            ('scipy', 'SciPy'),
+            ('sklearn', 'Scikit-learn')
+        ]
+
+        missing_packages = []
+        available_packages = []
+
+        for package_name, display_name in required_packages:
+            try:
+                __import__(package_name)
+                available_packages.append(display_name)
+            except ImportError:
+                missing_packages.append(display_name)
+
+        return {
+            'available': available_packages,
+            'missing': missing_packages,
+            'all_available': len(missing_packages) == 0
+        }
+
+    @staticmethod
+    def get_gpu_memory_usage():
+        """Get GPU memory usage information"""
+        gpu_info = {}
+
+        try:
+            if torch.cuda.is_available():
+                for i in range(torch.cuda.device_count()):
+                    torch.cuda.set_device(i)
+                    total_memory = torch.cuda.get_device_properties(i).total_memory
+                    allocated_memory = torch.cuda.memory_allocated(i)
+                    cached_memory = torch.cuda.memory_reserved(i)
+                    free_memory = total_memory - allocated_memory
+
+                    gpu_info[f'gpu_{i}'] = {
+                        'total_memory': total_memory,
+                        'allocated_memory': allocated_memory,
+                        'cached_memory': cached_memory,
+                        'free_memory': free_memory,
+                        'utilization_percent': (allocated_memory / total_memory) * 100
+                    }
+        except Exception as e:
+            gpu_info['error'] = str(e)
+
+        return gpu_info
+
+
+# Utility functions
+def format_time(seconds):
+    """Format time in seconds to human-readable string"""
+    if seconds < 60:
+        return f"{seconds:.1f}s"
+    elif seconds < 3600:
+        minutes = int(seconds // 60)
+        remaining_seconds = seconds % 60
+        return f"{minutes}m {remaining_seconds:.1f}s"
+    else:
+        hours = int(seconds // 3600)
+        remaining_minutes = int((seconds % 3600) // 60)
+        remaining_seconds = seconds % 60
+        return f"{hours}h {remaining_minutes}m {remaining_seconds:.1f}s"
+
+
+def format_bytes(bytes_value):
+    """Format bytes to human-readable string"""
+    for unit in ['B', 'KB', 'MB', 'GB', 'TB']:
+        if bytes_value < 1024.0:
+            return f"{bytes_value:.1f} {unit}"
+        bytes_value /= 1024.0
+    return f"{bytes_value:.1f} PB"
+
+
+def print_system_info():
+    """Print comprehensive system information"""
+    print("=" * 60)
+    print("SYSTEM INFORMATION")
+    print("=" * 60)
+
+    info = SystemUtils.get_system_info()
+
+    # Platform information
+    print(f"\n🖥️  Platform:")
+    print(f"   OS: {info['platform']['system']} {info['platform']['release']}")
+    print(f"   Architecture: {info['platform']['machine']}")
+    print(f"   Python: {info['platform']['python_version']}")
+
+    # CPU information
+    print(f"\n🔧 CPU:")
+    print(f"   Cores: {info['cpu']['physical_cores']} physical, {info['cpu']['logical_cores']} logical")
+    print(f"   Usage: {info['cpu']['usage_percent']:.1f}%")
+
+    # Memory information
+    print(f"\n💾 Memory:")
+    print(f"   Total: {format_bytes(info['memory']['total'])}")
+    print(f"   Available: {format_bytes(info['memory']['available'])}")
+    print(f"   Usage: {info['memory']['percentage']:.1f}%")
+
+    # GPU information
+    print(f"\n🎮 GPU:")
+    if info['gpu'].get('cuda_available'):
+        print(f"   CUDA Available: Yes ({info['gpu']['device_count']} devices)")
+        for device in info['gpu']['devices']:
+            print(f"   Device {device['id']}: {device['name']}")
+            print(f"      Memory: {format_bytes(device['total_memory'])}")
+    else:
+        print("   CUDA Available: No")
+
+    # OpenCV information
+    print(f"\n📷 OpenCV:")
+    print(f"   Version: {info['opencv']['version']}")
+    print(f"   CUDA Support: {info['opencv']['cuda_support']}")
+
+    # PyTorch information
+    print(f"\n🔥 PyTorch:")
+    if 'version' in info['torch']:
+        print(f"   Version: {info['torch']['version']}")
+        print(f"   CUDA Version: {info['torch']['cuda_version'] or 'N/A'}")
+    else:
+        print("   Not available")
+
+    # Dependencies check
+    print(f"\n📦 Dependencies:")
+    deps = SystemUtils.check_dependencies()
+    print(f"   Available: {', '.join(deps['available'])}")
+    if deps['missing']:
+        print(f"   Missing: {', '.join(deps['missing'])}")
+
+    print("=" * 60)
+
+
+def create_directory_structure():
+    """Create standard directory structure for the project"""
+    directories = [
+        'models',
+        'output',
+        'output/videos',
+        'output/reports',
+        'output/data',
+        'configs',
+        'logs',
+        'sample_data',
+        'deep_sort_pytorch',
+        'deep_sort_pytorch/configs',
+        'deep_sort_pytorch/deep_sort',
+        'deep_sort_pytorch/deep_sort/deep',
+        'deep_sort_pytorch/deep_sort/deep/checkpoint',
+        'deep_sort_pytorch/utils'
+    ]
+
+    created_dirs = []
+    for directory in directories:
+        try:
+            Path(directory).mkdir(parents=True, exist_ok=True)
+            created_dirs.append(directory)
+        except Exception as e:
+            print(f"Warning: Could not create directory {directory}: {e}")
+
+    return created_dirs
+
+
+def download_file(url, output_path, description=""):
+    """Download file from URL with progress"""
+    try:
+        import requests
+        from tqdm import tqdm
+
+        print(f"📥 Downloading {description}...")
+
+        response = requests.get(url, stream=True)
+        response.raise_for_status()
+
+        total_size = int(response.headers.get('content-length', 0))
+
+        with open(output_path, 'wb') as f, tqdm(
+            desc=description,
+            total=total_size,
+            unit='B',
+            unit_scale=True,
+            unit_divisor=1024,
+        ) as pbar:
+            for chunk in response.iter_content(chunk_size=8192):
+                if chunk:
+                    f.write(chunk)
+                    pbar.update(len(chunk))
+
+        print(f"✅ {description} downloaded successfully")
+        return True
+
+    except Exception as e:
+        print(f"❌ Error downloading {description}: {e}")
+        return False
+
+
+def run_command_with_output(command, description=""):
+    """Run command and return output"""
+    try:
+        if description:
+            print(f"🔄 {description}")
+
+        result = subprocess.run(
+            command,
+            shell=True,
+            capture_output=True,
+            text=True,
+            check=True
+        )
+
+        if description:
+            print(f"✅ {description} - Success")
+
+        return result.stdout.strip()
+
+    except subprocess.CalledProcessError as e:
+        if description:
+            print(f"❌ {description} - Failed")
+        print(f"Error: {e.stderr}")
+        return None
+
+    except Exception as e:
+        if description:
+            print(f"❌ {description} - Error: {e}")
+        return None

@@ -391,7 +391,7 @@ Examples:
             if torch.cuda.is_available():
                 args.device = '0'
                 print(f"🚀 CUDA detected, using GPU: {args.device}")
-        except:
+        except (ImportError, RuntimeError):
             pass
     
     print(f"⚙️  Configuration:")

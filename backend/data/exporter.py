@@ -5,6 +5,7 @@ Handles exporting tracking data to various formats including JSON, CSV, MOT, XML
 
 import json
 import csv
+import logging
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
 import pandas as pd
@@ -15,6 +16,8 @@ from datetime import datetime
 import pickle
 import sqlite3
 from collections import defaultdict
+
+_module_logger = logging.getLogger(__name__)
 
 
 class BaseExporter:
@@ -607,7 +610,7 @@ class ExportManager:
                     result_path = exporter.export(tracks_history)
                     exported_files[format_name] = result_path
                 except Exception as e:
-                    print(f"❌ Error exporting to {format_name}: {e}")
+                    _module_logger.error("Error exporting to %s: %s", format_name, e)
             else:
                 print(f"⚠️ Unknown format: {format_name}")
         
@@ -699,7 +702,7 @@ def load_tracks_from_pickle(pickle_path):
         # Try compressed format first
         with gzip.open(pickle_path, 'rb') as f:
             data = pickle.load(f)
-    except:
+    except (OSError, gzip.BadGzipFile, pickle.UnpicklingError):
         # Fall back to uncompressed format
         with open(pickle_path, 'rb') as f:
             data = pickle.load(f)

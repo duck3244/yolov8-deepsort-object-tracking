@@ -1,0 +1,44 @@
+tracker:
+  weights: yolov8n.pt
+  device: auto
+  img_size: 640
+  conf_thres: 0.4
+  iou_thres: 0.5
+  max_det: 1000
+  multi_class: false
+  class_configs: {}
+
+deepsort:
+  config_file: deep_sort_pytorch/configs/deep_sort.yaml
+  max_dist: 0.2
+  min_confidence: 0.3
+  max_iou_distance: 0.7
+  max_age: 70
+  n_init: 3
+  nn_budget: 100
+
+visualization:
+  mode: standard
+  show_trails: true
+  show_velocity: false
+  show_confidence: true
+  trail_length: 30
+  font_scale: 0.6
+  thickness: 2
+
+export:
+  save_video: false
+  output_format: mp4v
+  export_data: true
+  formats:
+    - json
+    - csv
+
+performance:
+  use_tensorrt: false
+  use_half_precision: false
+  batch_size: 1
+  optimize_cuda: true
+
+roi:
+  definitions: {}

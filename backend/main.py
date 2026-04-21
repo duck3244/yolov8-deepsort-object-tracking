@@ -7,8 +7,12 @@ Entry point for the YOLOv8-DeepSORT object tracking system
 import os
 import sys
 import argparse
+import json
+import logging
 import time
 from pathlib import Path
+
+import cv2
 
 # Add project root to path
 project_root = Path(__file__).parent

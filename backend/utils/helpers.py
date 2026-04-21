@@ -19,6 +19,8 @@ from datetime import datetime, timedelta
 import platform
 import subprocess
 
+_module_logger = logging.getLogger(__name__)
+
 
 class ConfigManager:
     """
@@ -105,7 +107,7 @@ class ConfigManager:
             self._deep_merge(self.config, loaded_config)
 
         except Exception as e:
-            print(f"Warning: Could not load config from {config_path}: {e}")
+            _module_logger.warning("Could not load config from %s: %s", config_path, e)
 
     def save_config(self, output_path):
         """Save current configuration to file"""
@@ -123,7 +125,7 @@ class ConfigManager:
                 raise ValueError(f"Unsupported config format: {output_path.suffix}")
 
         except Exception as e:
-            print(f"Error saving config to {output_path}: {e}")
+            _module_logger.error("Error saving config to %s: %s", output_path, e)
 
     def get(self, key_path, default=None):
         """
@@ -212,7 +214,7 @@ class Logger:
                 file_handler.setFormatter(formatter)
                 self.logger.addHandler(file_handler)
             except Exception as e:
-                print(f"Warning: Could not create log file {log_file}: {e}")
+                _module_logger.warning("Could not create log file %s: %s", log_file, e)
 
     def info(self, message):
         """Log info message"""
@@ -304,7 +306,7 @@ class PerformanceMonitor:
                 if gpus:
                     gpu_load = gpus[0].load * 100
                     self.gpu_usage.append(gpu_load)
-            except:
+            except Exception:
                 pass
         except Exception as e:
             # Silently ignore system monitoring errors
@@ -401,7 +403,7 @@ class DeviceManager:
             if torch.cuda.is_available():
                 for i in range(torch.cuda.device_count()):
                     devices.append(f'cuda:{i}')
-        except:
+        except (RuntimeError, AssertionError):
             pass
 
         return devices
@@ -437,7 +439,7 @@ class DeviceManager:
                         best_gpu = i
 
                 return f'cuda:{best_gpu}'
-        except:
+        except (RuntimeError, AssertionError):
             pass
 
         return 'cpu'
@@ -452,7 +454,7 @@ class DeviceManager:
 
                 # Clear cache
                 torch.cuda.empty_cache()
-        except:
+        except (RuntimeError, AssertionError):
             pass
 
         self.current_device = device
@@ -476,7 +478,7 @@ class DeviceManager:
                     'cached_memory': torch.cuda.memory_reserved(gpu_id),
                     'compute_capability': f"{props.major}.{props.minor}"
                 })
-        except:
+        except (RuntimeError, AssertionError, ValueError, IndexError):
             pass
 
         return info
@@ -513,7 +515,7 @@ class VideoUtils:
             return info
 
         except Exception as e:
-            print(f"Error getting video info: {e}")
+            _module_logger.error("Error getting video info: %s", e)
             return None
 
     @staticmethod
@@ -585,7 +587,7 @@ class VideoUtils:
             return extracted_count
 
         except Exception as e:
-            print(f"Error extracting frames: {e}")
+            _module_logger.error("Error extracting frames: %s", e)
             return 0
 
 
@@ -636,7 +638,7 @@ class ValidationUtils:
         try:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             return True
-        except:
+        except OSError:
             return False
 
 
@@ -697,7 +699,7 @@ class SystemUtils:
                     info['gpu']['devices'].append(device_info)
             else:
                 info['gpu']['cuda_available'] = False
-        except:
+        except (RuntimeError, AssertionError, AttributeError):
             info['gpu']['error'] = 'Could not access GPU information'
 
         # PyTorch information
@@ -707,7 +709,7 @@ class SystemUtils:
                 'cuda_version': torch.version.cuda if torch.cuda.is_available() else None,
                 'cudnn_version': torch.backends.cudnn.version() if torch.cuda.is_available() else None
             }
-        except:
+        except (RuntimeError, AttributeError):
             info['torch']['error'] = 'Could not access PyTorch information'
 
         return info
@@ -878,7 +880,7 @@ def create_directory_structure():
             Path(directory).mkdir(parents=True, exist_ok=True)
             created_dirs.append(directory)
         except Exception as e:
-            print(f"Warning: Could not create directory {directory}: {e}")
+            _module_logger.warning("Could not create directory %s: %s", directory, e)
 
     return created_dirs
 

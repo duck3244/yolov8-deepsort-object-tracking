@@ -110,7 +110,7 @@ def check_system_requirements():
         result = run_command([sys.executable, "-m", "pip", "--version"],
                              "Checking pip", capture_output=True)
         print_colored(f"✅ pip available: {result.stdout.strip()}")
-    except:
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         print_colored("❌ pip not available", Colors.RED)
         return False
 
@@ -122,7 +122,7 @@ def check_system_requirements():
             print_colored(f"✅ git available: {result.stdout.strip()}")
         else:
             print_colored("⚠️  git not available (optional)", Colors.YELLOW)
-    except:
+    except (subprocess.CalledProcessError, FileNotFoundError, OSError):
         print_colored("⚠️  git not available (optional)", Colors.YELLOW)
 
     # Check system info
@@ -175,7 +175,7 @@ def install_requirements():
             try:
                 run_command([sys.executable, "-m", "pip", "install", package],
                             f"Installing {package.split('>=')[0]}")
-            except:
+            except (subprocess.CalledProcessError, OSError):
                 print_colored(f"⚠️  Could not install {package}", Colors.YELLOW)
 
         return True
@@ -188,7 +188,7 @@ def install_requirements():
     try:
         run_command([sys.executable, "-m", "pip", "install", "-r", requirements_file],
                     f"Installing requirements from {requirements_file}")
-    except:
+    except (subprocess.CalledProcessError, OSError):
         print_colored(f"⚠️  Some packages failed to install from {requirements_file}", Colors.YELLOW)
         print("🔄 Trying individual package installation...")
 
@@ -206,9 +206,9 @@ def install_requirements():
                     try:
                         run_command([sys.executable, "-m", "pip", "install", line],
                                     f"Installing {line.split('>=')[0]}", check=False)
-                    except:
+                    except (subprocess.CalledProcessError, OSError):
                         print_colored(f"⚠️  Skipped {line}", Colors.YELLOW)
-        except:
+        except OSError:
             print_colored("⚠️  Could not read requirements file", Colors.YELLOW)
 
     # Verify key packages
@@ -225,7 +225,7 @@ def install_requirements():
             result = run_command([sys.executable, "-c", f"import {import_name}"],
                                  f"Verifying {package_name}", capture_output=True)
             print_colored(f"✅ {package_name} - OK")
-        except:
+        except (subprocess.CalledProcessError, OSError):
             print_colored(f"❌ {package_name} - Failed to import", Colors.RED)
 
     return True
@@ -375,7 +375,7 @@ DEBUG:
             try:
                 with open(weights_path.parent / "README.txt", 'w') as f:
                     f.write("Download ckpt.t7 from the Google Drive link above")
-            except:
+            except OSError:
                 pass
 
     # Create __init__.py files for Python imports
@@ -667,7 +667,7 @@ python3 demo.py "$@"
         if platform.system() != "Windows":
             try:
                 os.chmod("run_demo.sh", 0o755)
-            except:
+            except OSError:
                 pass
 
         print_colored("✅ Created run_demo.sh (Unix/Linux/macOS)")
